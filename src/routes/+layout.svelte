@@ -3,6 +3,8 @@
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
+
+	import '#lib/style.css';
 </script>
 
 <svelte:head>
