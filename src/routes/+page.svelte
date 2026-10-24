@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Button from '#lib/components/Button.svelte';
+	import ColorCanvas from '#lib/components/ColorCanvas.svelte';
 	import ColorPicker from '#lib/components/ColorPicker.svelte';
 	import { Palette, Image } from '@lucide/svelte';
 
@@ -24,21 +25,21 @@
 	let color: string = $state('#000');
 </script>
 
-<div class="buttons">
-	<Button
-		icon={Palette}
-		text="Color"
-		onclick={() => {
-			mode = 'color';
-			pickerOpen = true;
-		}}
-	/>
-	<Button icon={Image} text="Image" />
-</div>
+<div class="app">
+	<div class="buttons">
+		<Button
+			icon={Palette}
+			text="Color"
+			onclick={() => {
+				mode = 'color';
+				pickerOpen = true;
+			}}
+		/>
+		<Button icon={Image} text="Image" />
+	</div>
 
-<div>
 	{#if mode === 'color'}
-		<p>Color mode is selected.</p>
+		<ColorCanvas {color} />
 	{:else if mode === 'image'}
 		<p>Image mode is selected.</p>
 	{:else}
@@ -66,6 +67,13 @@
 		display: flex;
 		gap: 1rem;
 		flex-wrap: wrap;
+	}
+
+	.app {
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		height: 100%;
 	}
 
 	dialog {
