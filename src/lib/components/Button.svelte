@@ -4,10 +4,12 @@
 
 	const {
 		icon: Icon,
-		text
+		text,
+		onclick
 	}: {
 		icon: Component<LucideProps>;
 		text: string;
+		onclick?: () => void;
 	} = $props();
 
 	const accents = ['#1e90ff', '#ff6347', '#32cd32', '#ff69b4', '#ffa500'];
@@ -20,6 +22,9 @@
 
 	function handleClick() {
 		setAccent();
+		if (onclick) {
+			onclick();
+		}
 	}
 </script>
 
@@ -55,7 +60,7 @@
 		align-items: center;
 		flex-grow: 1;
 		gap: 0.5rem;
-		transition: all 0.2s ease-in-out;
+		transition: all 0.2s ease;
 	}
 
 	button:hover {
