@@ -2,6 +2,14 @@
 	const { color }: { color: string } = $props();
 
 	let canvas: HTMLCanvasElement | undefined = $state();
+	let helpOpen: boolean = $state(false);
+	let helpDialog: HTMLDialogElement | undefined = $state();
+
+	$effect(() => {
+		if (helpOpen && helpDialog && !helpDialog.open) {
+			helpDialog.showModal();
+		}
+	});
 
 	const vsSource = `#version 300 es
         in vec2 position;
@@ -135,6 +143,8 @@
 			<span>hdr</span>
 		</div>
 
+		<button class="a" onclick={() => (helpOpen = true)}>Can't see it?</button>
+
 		<div class="vertical-labels">
 			<span>gradual hdr</span>
 			<span>&varr;</span>
@@ -142,6 +152,17 @@
 		</div>
 	</div>
 </main>
+
+{#if helpOpen}
+	<dialog bind:this={helpDialog} closedby="any" onclose={() => (helpOpen = false)}>
+		<h2>Can't see it?</h2>
+		<p>This requires a display & browser that supports HDR.</p>
+		<p>Most modern mobile devices do! Try your phone.</p>
+		<p>I'd go with Google Chrome: I daily drive Firefox, but it didn't work there.</p>
+		<p>And, of course, turn off battery saver and turn up your brightness!</p>
+		<button class="a" onclick={() => helpDialog?.close()}>Close</button>
+	</dialog>
+{/if}
 
 <style>
 	main {
@@ -176,5 +197,61 @@
 		flex-direction: column;
 		justify-content: space-between;
 		align-items: center;
+	}
+
+	button.a {
+		background-color: transparent;
+		border: none;
+		text-decoration: underline;
+		cursor: pointer;
+	}
+
+	dialog {
+		width: 80%;
+		max-width: 48rem;
+		background-color: rgba(0, 0, 0, 0.85);
+		color: inherit;
+		border: none;
+		border-radius: 0.5rem;
+		padding: 1.5rem;
+
+		opacity: 0;
+		transform: scale(0.9);
+
+		transition:
+			opacity 0.3s ease,
+			transform 0.3s ease,
+			display 0.3s allow-discrete,
+			overlay 0.3s allow-discrete;
+	}
+
+	dialog[open] {
+		opacity: 1;
+		transform: scale(1);
+	}
+
+	@starting-style {
+		dialog[open] {
+			opacity: 0;
+			transform: scale(0.9);
+		}
+	}
+
+	dialog::backdrop {
+		background-color: rgba(0, 0, 0, 0);
+		transition:
+			background-color 0.3s ease,
+			display 0.3s allow-discrete,
+			overlay 0.3s allow-discrete;
+	}
+
+	dialog[open]::backdrop {
+		background-color: rgba(0, 0, 0, 0.5);
+	}
+
+	@starting-style {
+		dialog[open]::backdrop {
+			background-color: rgba(0, 0, 0, 0);
+		}
 	}
 </style>

@@ -25,6 +25,7 @@ textarea {
 	font-family: inherit;
 }
 
-a {
+a,
+.a {
 	color: #1e90ff;
 }
