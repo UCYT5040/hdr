@@ -2,12 +2,59 @@
 	import type { HdrImage } from '#lib/images.js';
 
 	const { image }: { image: HdrImage } = $props();
+
+	let stage: HTMLDivElement | undefined = $state();
+	let split: number = $state(50);
+	let dragging: boolean = $state(false);
+
+	function updateSplit(clientY: number) {
+		if (!stage) return;
+		const rect = stage.getBoundingClientRect();
+		if (rect.height <= 0) return;
+		const pct = ((clientY - rect.top) / rect.height) * 100;
+		split = Math.min(100, Math.max(0, pct));
+	}
+
+	function handlePointerDown(event: PointerEvent) {
+		if (event.pointerType === 'mouse' && event.button !== 0) return;
+		stage?.setPointerCapture(event.pointerId);
+		dragging = true;
+		updateSplit(event.clientY);
+	}
+
+	function handlePointerMove(event: PointerEvent) {
+		if (!dragging) return;
+		updateSplit(event.clientY);
+	}
+
+	function handlePointerUp() {
+		if (!dragging) return;
+		dragging = false;
+		split = 50;
+	}
 </script>
 
 <main>
-	<div class="stage">
-		<img class="hdr" src={image.hdrSrc} alt={image.alt} />
-		<img class="sdr" src={image.sdrSrc} alt="" aria-hidden="true" />
+	<div
+		class="stage"
+		class:dragging
+		style:--split="{split}%"
+		bind:this={stage}
+		role="slider"
+		aria-label="HDR and SDR split position"
+		aria-orientation="vertical"
+		aria-valuemin={0}
+		aria-valuemax={100}
+		aria-valuenow={Math.round(split)}
+		tabindex="0"
+		onpointerdown={handlePointerDown}
+		onpointermove={handlePointerMove}
+		onpointerup={handlePointerUp}
+		onpointercancel={handlePointerUp}
+		onlostpointercapture={handlePointerUp}
+	>
+		<img class="hdr" src={image.hdrSrc} alt={image.alt} draggable="false" />
+		<img class="sdr" src={image.sdrSrc} alt="" aria-hidden="true" draggable="false" />
 		<div class="divider" aria-hidden="true"></div>
 	</div>
 
@@ -52,6 +99,9 @@
 		width: 100%;
 		flex-grow: 1;
 		min-height: 0;
+		cursor: ns-resize;
+		touch-action: none;
+		user-select: none;
 	}
 
 	img {
@@ -66,12 +116,12 @@
 	}
 
 	img.hdr {
-		clip-path: inset(0 0 50% 0);
+		clip-path: inset(0 0 calc(100% - var(--split)) 0);
 		dynamic-range-limit: no-limit;
 	}
 
 	img.sdr {
-		clip-path: inset(50% 0 0 0);
+		clip-path: inset(var(--split) 0 0 0);
 		dynamic-range-limit: standard;
 	}
 
@@ -79,9 +129,30 @@
 		position: absolute;
 		left: 0;
 		right: 0;
-		top: 50%;
-		border-top: 1px solid rgba(255, 255, 255, 0.45);
+		top: var(--split);
+		border-top: 1px solid rgba(255, 255, 255, 0.55);
 		pointer-events: none;
+		transition: top 0.25s ease-out;
+	}
+
+	.divider::after {
+		content: '';
+		position: absolute;
+		left: 50%;
+		top: -1px;
+		width: 2.5rem;
+		height: 0.25rem;
+		transform: translate(-50%, -50%);
+		border-radius: 999px;
+		background-color: rgba(255, 255, 255, 0.85);
+	}
+
+	.stage:not(.dragging) img {
+		transition: clip-path 0.25s ease-out;
+	}
+
+	.stage.dragging .divider {
+		transition: none;
 	}
 
 	.labels {
