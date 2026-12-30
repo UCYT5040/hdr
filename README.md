@@ -1,56 +1,28 @@
-# sv
+# hdr
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+This site allows you to explore High Dynamic Range image and color.
 
-## Creating a project
+## Try It
 
-If you're seeing this, you've probably already done this step. Congrats!
+You need to use a screen that supports HDR (most modern mobile phones do).
 
-```sh
-# create a new project
-npx sv create my-app
+I'd go with Google Chrome (Firefox did not work for me, at least on mobile).
+
+Turn up your brightness.
+
+When testing, I'd choose solid while initially.
+
+The different in color should be extremely obvious:
+
+![Sample image](sample.jpg)\
+*HDR &harr; SDR*
+
+## Development
+
+This is a SvelteKit app. You can use the NPM scripts to run and build it:
+
 ```
-
-To recreate this project with the same configuration:
-
-```sh
-# recreate this project
-npx sv@1.1.1 create --template minimal --types ts --add prettier eslint --install npm ./
+npm install
+npm run dev # dev server
+npm run build # for deployment
 ```
-
-## Adding features
-
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
