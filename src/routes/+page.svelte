@@ -54,11 +54,9 @@
 	{:else if mode === 'image'}
 		{#if selectedImage}
 			<ImageViewer image={selectedImage} />
-		{:else}
-			<p>Please select an image.</p>
 		{/if}
 	{:else}
-		<p>Please select a mode.</p>
+		<p class="prompt">Please select a mode.</p>
 	{/if}
 </div>
 
@@ -95,6 +93,17 @@
 		flex-direction: column;
 		width: 100%;
 		height: 100%;
+	}
+
+	.prompt {
+		flex-grow: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+		font-size: 1.5rem;
+		margin: 0;
+		padding: 1rem;
 	}
 
 	dialog {
