@@ -67,6 +67,7 @@
 		display: flex;
 		gap: 1rem;
 		flex-wrap: wrap;
+		padding: 1rem 1rem 0;
 	}
 
 	.app {
