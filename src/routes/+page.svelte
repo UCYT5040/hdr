@@ -2,6 +2,9 @@
 	import Button from '#lib/components/Button.svelte';
 	import ColorCanvas from '#lib/components/ColorCanvas.svelte';
 	import ColorPicker from '#lib/components/ColorPicker.svelte';
+	import ImagePicker from '#lib/components/ImagePicker.svelte';
+	import ImageViewer from '#lib/components/ImageViewer.svelte';
+	import type { HdrImage } from '#lib/images.js';
 	import { Palette, Image } from '@lucide/svelte';
 
 	let mode: 'color' | 'image' | undefined = $state();
@@ -23,6 +26,7 @@
 	let picker: HTMLDialogElement | undefined = $state();
 
 	let color: string = $state('#000');
+	let selectedImage: HdrImage | undefined = $state();
 </script>
 
 <div class="app">
@@ -35,13 +39,24 @@
 				pickerOpen = true;
 			}}
 		/>
-		<Button icon={Image} text="Image" />
+		<Button
+			icon={Image}
+			text="Image"
+			onclick={() => {
+				mode = 'image';
+				pickerOpen = true;
+			}}
+		/>
 	</div>
 
 	{#if mode === 'color'}
 		<ColorCanvas {color} />
 	{:else if mode === 'image'}
-		<p>Image mode is selected.</p>
+		{#if selectedImage}
+			<ImageViewer image={selectedImage} />
+		{:else}
+			<p>Please select an image.</p>
+		{/if}
 	{:else}
 		<p>Please select a mode.</p>
 	{/if}
@@ -57,7 +72,12 @@
 				}}
 			/>
 		{:else if mode === 'image'}
-			<p>Image Picker Component</p>
+			<ImagePicker
+				onPick={(image) => {
+					selectedImage = image;
+					pickerOpen = false;
+				}}
+			/>
 		{/if}
 	</dialog>
 {/if}
@@ -83,6 +103,7 @@
 		max-width: 48rem;
 		background-color: rgba(0, 0, 0, 0.5);
 		border: none;
+		overflow: auto;
 
 		opacity: 0;
 		transform: scale(0.9);
